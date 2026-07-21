@@ -1,0 +1,15 @@
+EIEZ 1.0;
+qreg q[2];
+creg c[2];
+
+gate bell(theta) a, b {
+    h a;
+    rx(theta) a;
+    cx a, b;
+}
+
+let angle = pi / 4;
+bell(angle) q[0], q[1];
+
+measure q[0] -> c[0];
+measure q[1] -> c[1];

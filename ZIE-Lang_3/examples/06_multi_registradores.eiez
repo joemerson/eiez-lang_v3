@@ -1,0 +1,21 @@
+EIEZ 1.0;
+qreg data[3];
+qreg ancilla[1];
+creg result[3];
+creg flag[1];
+
+// ZIE otimiza com base nos qubits de dados
+optimize data[0], data[1] using coherence as tau;
+let phi = tau * 2;
+
+h data[0];
+cx data[0], data[1];
+cx data[0], ancilla[0];
+
+rx(tau) data[2];
+rz(phi) data[2];
+
+measure data[0] -> result[0];
+measure data[1] -> result[1];
+measure data[2] -> result[2];
+measure ancilla[0] -> flag[0];

@@ -1,0 +1,9 @@
+EIEZ 1.0;
+qreg q[1];
+creg c[1];
+
+// Repete ate medir |1>
+repeat {
+    h q[0];
+    measure q[0] -> c[0];
+} until(c[0] == 1);

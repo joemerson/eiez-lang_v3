@@ -1,0 +1,203 @@
+==============================================================
+  EIEZ-Lang v3 — Guia de Instalação
+==============================================================
+
+REQUISITOS DO SISTEMA
+---------------------
+
+  Sistema operacional : Windows 10/11, macOS 12+, Linux (Ubuntu 20.04+)
+  Python              : 3.10 ou superior (testado em 3.10, 3.11, 3.12, 3.13)
+  Memória             : 256 MB RAM mínimo
+  Espaço em disco     : ~10 MB
+
+
+DEPENDÊNCIAS OBRIGATÓRIAS
+--------------------------
+
+  PLY (Python Lex-Yacc) — versão 3.11 ou superior
+  Uso: análise léxica e parser LALR da linguagem EIEZ.
+  Licença: BSD
+
+  Instalação:
+
+    pip install ply
+
+  Verificação:
+
+    python -c "import ply; print(ply.__version__)"
+    # Deve exibir: 3.11 (ou superior)
+
+
+DEPENDÊNCIAS DA BIBLIOTECA PADRÃO (já incluídas no Python)
+-----------------------------------------------------------
+
+  Os módulos abaixo são usados pelo EIEZ-Lang e fazem parte
+  da biblioteca padrão do Python — nenhuma instalação adicional
+  é necessária:
+
+    math          Operações matemáticas (sin, cos, sqrt, log...)
+    cmath         Números complexos para o simulador statevector
+    random        Medição quântica probabilística no simulador
+    threading     Thread-safety do parser (threading.local)
+    logging       Log interno do motor ZIE
+    abc           Classes base abstratas (OptimizerBackend)
+    io            Captura de stdout em simulate()
+    contextlib    Redirecionamento de saída em simulate()
+    pickle        Serialização de EIEZError (multiprocessing)
+    typing        Anotações de tipo
+
+
+DEPENDÊNCIAS OPCIONAIS (para uso com hardware IBM real)
+-------------------------------------------------------
+
+  Para conectar ao IBM Quantum e usar o motor ZIE em modo
+  hardware-aware (leitura de T1, T2, gate errors, coupling map):
+
+    pip install qiskit
+    pip install qiskit-ibm-runtime
+
+  Essas dependências NÃO são necessárias para:
+    - Compilar código EIEZ para QASM 2.0 / 3.0
+    - Simular localmente com o simulador statevector
+    - Usar o motor ZIE em modo fallback (community)
+
+
+ESTRUTURA DE DIRETÓRIOS ESPERADA
+---------------------------------
+
+  Após descompactar o projeto, a estrutura deve ser:
+
+    ZIE-Lang_2/
+    ├── src/
+    │   └── eiez/
+    │       ├── __init__.py
+    │       ├── _zie_engine.py
+    │       ├── generator_qasm.py
+    │       ├── generator_qasm3.py
+    │       ├── ir.py
+    │       ├── lexer.py
+    │       ├── optimizer_interface.py
+    │       ├── parser.py
+    │       ├── semantic_analyzer.py
+    │       └── simulator.py
+    ├── testar_eiez.py
+    ├── LICENSE
+    ├── NOTICE
+    ├── README.md
+    └── INSTALL.txt
+
+  O script testar_eiez.py adiciona src/ ao sys.path automaticamente.
+  Para usar o pacote em outros scripts, adicione manualmente:
+
+    import sys
+    sys.path.insert(0, "caminho/para/ZIE-Lang_2/src")
+    from eiez import compile_source, simulate
+
+
+INSTALAÇÃO PASSO A PASSO
+-------------------------
+
+  1. Instalar o Python 3.10 ou superior:
+     https://www.python.org/downloads/
+
+  2. Verificar a versão:
+     python --version
+     # Python 3.10.x ou superior
+
+  3. Instalar o PLY:
+     pip install ply
+
+  4. Verificar a instalação do PLY:
+     python -c "import ply; print('PLY', ply.__version__, 'OK')"
+
+  5. Navegar até o diretório do projeto:
+     cd caminho/para/ZIE-Lang_2
+
+  6. Executar a suite de testes para confirmar que tudo funciona:
+     python testar_eiez.py --simular
+
+     Saída esperada:
+       Passaram:  72/72
+       Falharam:  0/72
+       Tudo OK — EIEZ v3 pronta.
+
+
+RESOLUÇÃO DE PROBLEMAS
+-----------------------
+
+  Erro: "ModuleNotFoundError: No module named 'ply'"
+  Solução: pip install ply
+
+  Erro: "ERRO: nao encontrei src\eiez\"
+  Solução: execute o script a partir da raiz do projeto (ZIE-Lang_2/)
+           cd ZIE-Lang_2 && python testar_eiez.py
+
+  Erro: "SyntaxError" ao importar algum módulo
+  Solução: verifique se o Python é 3.10 ou superior
+           python --version
+
+  Aviso: "Motor ZIE: ausente"
+  Causa: o arquivo _zie_engine.py não está em src/eiez/
+  Solução: confirme que todos os arquivos do pacote estão presentes
+
+  Aviso: "[AVISO ZIE] Falha ao ler topologia"
+  Causa: backend IBM não conectado (esperado em modo community)
+  Solução: instale qiskit e qiskit-ibm-runtime para uso com IBM Quantum
+
+
+VERSÕES TESTADAS
+----------------
+
+  Python  3.10.x  — OK
+  Python  3.11.x  — OK
+  Python  3.12.x  — OK
+  Python  3.13.7  — OK (versão de desenvolvimento)
+
+  PLY     3.11    — OK
+
+  Sistemas operacionais:
+    Windows 11 Pro        — OK
+    Ubuntu 22.04 LTS      — OK
+    macOS 14 (Sonoma)     — OK
+
+
+USO BÁSICO APÓS INSTALAÇÃO
+---------------------------
+
+  # Compilar para QASM 2.0
+  python -c "
+  import sys; sys.path.insert(0, 'src')
+  from eiez import compile_source
+  src = open('meu_circuito.eiez').read()
+  print(compile_source(src, target='qasm2'))
+  "
+
+  # Compilar para QASM 3.0
+  python -c "
+  import sys; sys.path.insert(0, 'src')
+  from eiez import compile_source
+  src = open('meu_circuito.eiez').read()
+  print(compile_source(src, target='qasm3'))
+  "
+
+  # Simular localmente (10 shots)
+  python -c "
+  import sys; sys.path.insert(0, 'src')
+  from eiez import simulate
+  src = open('meu_circuito.eiez').read()
+  resultados = simulate(src, shots=10)
+  for r in resultados:
+      print(r['creg'], r['probs'])
+  "
+
+
+LICENÇA
+-------
+
+  Apache License 2.0
+  Veja o arquivo LICENSE para o texto completo.
+
+  Copyright 2025 EIEZ-Lang Contributors
+  https://www.apache.org/licenses/LICENSE-2.0
+
+==============================================================

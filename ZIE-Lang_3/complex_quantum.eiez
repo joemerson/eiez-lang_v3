@@ -1,0 +1,43 @@
+EIEZ 2.0;
+
+// Registradores
+qreg q[12];
+creg c[4];
+
+// Custom gate: Controlled-Phase com ângulo paramétrico
+gate cphase(theta) a, b {
+    rz(theta/2) a;
+    cx a, b;
+    rz(-theta/2) b;
+    cx a, b;
+    rz(theta/2) b;
+}
+
+// Preparação de estado multi-entangled (GHZ-like + cluster)
+h q[0];
+
+for i in range 0 to 11 {
+    cx q[i], q[(i+1) % 12];   // cadeia de entanglement
+}
+
+// Otimização adaptativa ZIE em qubits chave
+optimize q[0], q[3], q[7] using coherence as alpha;
+optimize q[1], q[5], q[9] using stability as beta;
+
+// Aplicar rotações otimizadas
+rx(alpha) q[0];
+ry(beta)  q[6];
+cphase(alpha) q[2], q[8];
+
+// Medições mid-circuit + feedback clássico
+measure q[0] -> c[0];
+if(c[0]==1) x q[11];          // correção condicional
+
+measure q[3] -> c[1];
+if(c[1]==1) z q[9];
+
+// Medições finais
+measure q[0] -> c[0];
+measure q[6] -> c[1];
+measure q[11] -> c[2];
+measure q[8] -> c[3];

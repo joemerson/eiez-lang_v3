@@ -1,0 +1,16 @@
+EIEZ 1.0;
+qreg q[2];
+creg c[2];
+
+// Motor ZIE calcula theta baseado na fisica de Ising
+optimize q[0], q[1] using coherence as theta;
+let phase = theta * 2;
+let correction = pi - phase;
+
+h q[0];
+rx(theta) q[0];
+rz(phase) q[1];
+cx q[0], q[1];
+
+measure q[0] -> c[0];
+measure q[1] -> c[1];

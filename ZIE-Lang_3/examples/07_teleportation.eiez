@@ -1,0 +1,23 @@
+EIEZ 1.0;
+qreg q[3];
+creg c[3];
+
+// Prepara estado |+> em q[0]
+h q[0];
+
+// Cria par de Bell entre q[1] e q[2]
+h q[1];
+cx q[1], q[2];
+
+// Protocolo de Bell: Alice mede q[0] e q[1]
+cx q[0], q[1];
+h q[0];
+measure q[0] -> c[0];
+measure q[1] -> c[1];
+
+// Correcoes classicas em q[2] (Bob)
+if(c[1] == 1) x q[2];
+if(c[0] == 1) z q[2];
+
+// Estado teleportado
+measure q[2] -> c[2];

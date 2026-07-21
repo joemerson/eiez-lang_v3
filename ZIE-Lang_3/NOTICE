@@ -1,0 +1,48 @@
+EIEZ-LANG
+=========
+
+Copyright 2025 EIEZ-Lang Contributors
+
+This product is licensed under the Apache License, Version 2.0.
+You may obtain a copy of the License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+---------------------------------------------------------------------------
+
+Third-party dependencies used by this project:
+
+PLY (Python Lex-Yacc)
+  Copyright (C) 2001-2024 David M. Beazley
+  Licensed under BSD License
+  https://github.com/dabeaz/ply
+
+---------------------------------------------------------------------------
+
+This project targets and generates code compatible with:
+
+OpenQASM 2.0
+  Specification by IBM Research and contributors.
+  Reference: Cross et al., "Open Quantum Assembly Language" (2017)
+  https://arxiv.org/abs/1707.03429
+
+OpenQASM 3.0
+  Specification by the OpenQASM contributors.
+  https://openqasm.com
+
+---------------------------------------------------------------------------
+
+IMPORTANT NOTICE — SCOPE OF THIS RELEASE
+
+This repository contains the community (open-source) version of EIEZ-Lang.
+It intentionally does NOT include:
+
+  • The EIE/ZIE optimization engine (patented — BR 10 2025 024459 4)
+  • Any proprietary hardware-calibration algorithms
+  • Any advanced theoretical models or formulas related to EIE/ZIE
+
+The optimizer interface included here (_zie_engine.py, optimizer_interface.py)
+operates in "community mode": it uses a deterministic, non-proprietary
+fallback based solely on circuit structure. This is sufficient for
+educational use and QASM generation, but does not reflect the full
+capabilities of the patented EIE/ZIE engine.
