@@ -156,36 +156,18 @@ class QASMGenerator:
         self.lines.append(f"// -- se {cond.creg}[{cond.index}] {cond.op} {cond.value}: repete --")
 
     def _emit_if(self, stmt):
-        # QASM 2.0 só compara o registrador INTEIRO: if(creg==n).
-        # Um teste de bit só é exprimível se o registrador tiver 1 bit.
-        def erro(msg, dica):
-            raise EIEZError(msg, line=stmt.line, suggestion=dica)
-
-        reg = self.program.creg_by_name(stmt.creg)
-        if reg.size != 1:
-            erro(f"QASM 2.0 não testa um bit isolado de '{stmt.creg}[{reg.size}]'.",
-                 "Use um registrador de 1 bit por condição (ex.: creg m0[1];).")
-
-        aceitos = [v for v in (0, 1) if stmt.cond.evaluate([v])]
-        if not aceitos:
-            self.lines.append(f"// if({stmt.cond}) nunca é verdadeiro: bloco omitido")
-            return
-        prefixo = f"if({stmt.creg}=={aceitos[0]}) " if len(aceitos) == 1 else ""
-
         stmts = stmt.body if isinstance(stmt.body, list) else [stmt.body]
-        alterado = False
         for s in stmts:
-            if not isinstance(s, (GateCall, Measure)):
-                erro(f"{s.__class__.__name__} dentro de 'if' não é suportado em QASM 2.0.",
-                     "Deixe apenas gates e medições dentro do bloco.")
-            if alterado:
-                erro(f"O bloco altera '{stmt.creg}' e continua depois: "
-                     "em QASM 2.0 a condição seria reavaliada.",
-                     "Meça em outro registrador ou faça essa medição por último.")
-            antes = len(self.lines)
-            self._visit(s)
-            self.lines[antes:] = [prefixo + l for l in self.lines[antes:]]
-            alterado = isinstance(s, Measure) and s.carg[0] == stmt.creg
+            if isinstance(s, GateCall):
+                args = ", ".join(_fmt_qarg(q) for q in s.qargs)
+                ps   = f"({_fmt_expr(s.params[0], self._env)})" if s.params else ""
+                # QASM 2.0 só suporta ==
+                self.lines.append(
+                    f"if({stmt.creg}[{stmt.index}]=={stmt.value})"
+                    f" {s.name.lower()}{ps} {args};"
+                )
+            else:
+                self.lines.append(f"// if(...) <{s.__class__.__name__} não suportado inline>")
 
     def _sub_var(self, stmt, var, value):
         if isinstance(stmt, GateCall):
@@ -197,4 +179,3 @@ class QASMGenerator:
 
 def generate_qasm(program, optimizer=None):
     return QASMGenerator(program, optimizer).generate()
-
