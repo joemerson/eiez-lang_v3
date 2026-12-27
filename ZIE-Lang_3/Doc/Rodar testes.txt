@@ -1,0 +1,29 @@
+
+# Suite completa (72 testes)
+python testar_eiez.py --simular
+
+# Por suite específica
+python testar_eiez.py --suite bugs    # bug fixes v1
+python testar_eiez.py --suite sem     # análise semântica
+python testar_eiez.py --suite cond    # CondExpr
+python testar_eiez.py --suite topo    # topologia IBM
+python testar_eiez.py --suite retro   # retrocompatibilidade
+python testar_eiez.py --suite fix2    # bug fixes v2 (11 bugs)
+
+
+python run.py examples/01_bell_state.eiez
+python run.py examples/02_ghz_state.eiez
+python run.py examples/03_optimize_zie.eiez
+python run.py examples/04_gate_customizado.eiez
+python run.py examples/05_repeat_until.eiez
+python run.py examples/06_multi_registradores.eiez
+python run.py examples/07_teleportation.eiez
+
+
+python rodar_simulador.py
+python rodar_simulador2.py
+python rodar_simulador3.py
+python rodar_simulador4.py
+python rodar_simulador5.py
+python testar_eiez.py
+python testar2_eiez.py
